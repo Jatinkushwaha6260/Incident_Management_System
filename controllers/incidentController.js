@@ -1,6 +1,4 @@
 
-
-
 //--- FILE: controllers/incidentController.js ---
 import { validationResult } from 'express-validator';
 import Incident from '../models/incidentModel.js';
@@ -40,7 +38,17 @@ export const listIncidents = async (req, res) => {
 
 export const getIncident = async (req, res) => {
   try {
-    const incident = await Incident.findOne({ incidentId: req.params.id, reporter: req.user._id });
+    const incidentId= req.params.id;
+    console.log(incidentId);
+    const reporter=req.user._id;
+    console.log(reporter)
+
+    const incident = await Incident.findOne({
+       _id: req.params.id ,
+        reporter: req.user._id
+      
+    });
+    
     if (!incident) return res.status(404).json({ error: 'Incident not found' });
     res.json(incident);
   } catch (err) {
@@ -52,7 +60,16 @@ export const getIncident = async (req, res) => {
 export const updateIncident = async (req, res) => {
   const { details, priority, status } = req.body;
   try {
-    const incident = await Incident.findOne({ incidentId: req.params.id, reporter: req.user._id });
+    const incidentId= req.params.id;
+    console.log(incidentId);
+    const reporter=req.user._id;
+    console.log(reporter);
+
+    const incident = await Incident.findOne({ 
+      _id: req.params.id ,
+       reporter: req.user._id 
+      });
+
     if (!incident) return res.status(404).json({ error: 'Incident not found' });
     if (incident.status === 'Closed') return res.status(400).json({ error: 'Closed incidents cannot be edited' });
 
@@ -67,6 +84,21 @@ export const updateIncident = async (req, res) => {
     res.status(500).json({ error: 'Server error' });
   }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

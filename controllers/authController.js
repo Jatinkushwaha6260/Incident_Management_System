@@ -131,7 +131,7 @@ export const register = async (req, res) => {
     user = new User({ name, email, phone, password: hashed, address: addr });
     await user.save();
 
-    const token = await genToken(user._id);
+    const token = await genToken(user);
 
        res.cookie("token",token,{
             secure:false,

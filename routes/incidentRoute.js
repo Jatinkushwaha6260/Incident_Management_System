@@ -7,12 +7,12 @@ import { protect } from '../middlewares/authMiddleware.js';
 import { createIncident, listIncidents, getIncident, updateIncident } from '../controllers/incidentController.js';
 
 const incidentRouter = express.Router();
-incidentRouter.use(protect);
+//incidentRouter.use(protect);
 
-incidentRouter.post('/', [ body('details').notEmpty(), body('priority').optional().isIn(['High','Medium','Low']) ], createIncident);
-incidentRouter.get('/', listIncidents);
-incidentRouter.get('/:id', getIncident);
-incidentRouter.put('/:id', updateIncident);
+incidentRouter.post('/', [ body('details').notEmpty(), body('priority').optional().isIn(['High','Medium','Low']) ] ,protect, createIncident);
+incidentRouter.get('/',protect, listIncidents);
+incidentRouter.get('/:id',protect, getIncident);
+incidentRouter.put('/:id', protect ,updateIncident);
 
 export default incidentRouter;
 

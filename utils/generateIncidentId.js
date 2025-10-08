@@ -1,6 +1,3 @@
-
-
-
 //--- FILE: utils/generateIncidentId.js ---
 import Incident from '../models/incidentModel.js';
 
