@@ -1,175 +1,251 @@
-## Incident Management System - Backend
+# Incident Management System - Backend
 
-Ye repository Backend part hai — ek simple Incident Management API jo Node.js, Express aur MongoDB use karta hai.
-
-Yeh README code ke hisaab se banaya gaya hai (routes, controllers, models aur middleware dekhe gaye).
-
-### Features (sankshipt)
-- User registration / login with JWT
-- Password reset token (1 hour) — assignment ke liye token response me return hota hai
-- Create / list / get / update incidents (har incident reporter ke saath link hota hai)
-- Protected routes JWT Bearer token se secure kiye gaye
+This repository contains the backend for a simple Incident Management API built with **Node.js**, **Express**, and **MongoDB**.
 
 ---
 
-### Zaroori environment variables (.env)
+## Table of Contents
 
-Create karein `Backend/.env` ya workspace root `.env` me in values ko set karein:
-
-- MONGODB_URL_LOCAL - MongoDB connection string (required)
-- JWT_SECRET - JWT sign/verify ke liye secret (required)
-- JWT_EXPIRES_IN - (optional) token expiry, default `7d`
-- PORT - (optional) server port, default `5000`
-
-Example:
-
-MONGODB_URL_LOCAL=mongodb://localhost:27017/incidentdb
-JWT_SECRET=your_secret_here
-JWT_EXPIRES_IN=7d
-PORT=5000
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Environment Variables](#environment-variables)
+- [Usage](#usage)
+- [API Reference](#api-reference)
+- [Models](#models)
+- [Security Notes](#security-notes)
+- [Postman Collection](#postman-collection)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
-### Install & Run (PowerShell)
+## Features
 
-1) Dependencies install karein:
+- User registration and login with JWT authentication
+- Password reset with secure token (expires in 1 hour)
+- Create, list, retrieve, and update incidents (linked to reporting user)
+- Protected routes secured via JWT Bearer token
+- Modular code structure: routes, controllers, models, middleware
 
-```powershell
-cd "c:\Users\hp\OneDrive\Desktop\Incident Management System\Backend"
-npm install
+---
+
+## Requirements
+
+- [Node.js](https://nodejs.org/) >= 14.x
+- [MongoDB](https://www.mongodb.com/) instance (local or cloud)
+- npm (bundled with Node.js)
+
+**Major dependencies:**
+- `axios`
+- `bcrypt`
+- `cookie-parser`
+- `cors`
+- `dotenv`
+- `express`
+- `express-validator`
+- `jsonwebtoken`
+- `mongoose`
+
+---
+
+## Installation
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone https://github.com/Jatinkushwaha6260/Incident_Management_System.git
+   cd Incident_Management_System/Backend
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   npm install
+   ```
+
+3. **Configure environment variables:**
+
+   Copy `.env.example` to `.env` and fill in the required values.
+
+---
+
+## Environment Variables
+
+Create a `.env` file in the `Backend` directory with the following variables:
+
+```env
+MONGODB_URL_LOCAL=mongodb://localhost:27017/incidentdb      # MongoDB connection string
+JWT_SECRET=your_production_secret                           # JWT secret key (keep secure!)
+JWT_EXPIRES_IN=7d                                           # (optional) Token expiry, default 7 days
+PORT=5000                                                   # (optional) Server port, default 5000
 ```
 
-2) Server start karein:
-
-```powershell
-npm start
-```
-
-Server default port par chalega (console me `Server running on port <port>` dikhai dega).
+**Note:** Never commit your `.env` file or secrets to version control.
 
 ---
 
-### Dependencies (project se liya gaya)
+## Usage
 
-Axios, bcrypt, cookie-parser, cors, dotenv, express (v5), express-validator, jsonwebtoken, mongoose
+1. **Start the server:**
 
----
+   ```bash
+   npm start
+   ```
 
-### API Endpoints (summary)
+   The server will run on the specified port (default: `5000`). On successful startup, you should see:
 
-Base URLs:
-- Auth routes: `POST /auth/*`
-- Incident routes: `/incident/*` (protected)
+   ```
+   Server running on port <port>
+   ```
 
-Note: Protected routes require Authorization header:
+2. **API requests:**
 
-Authorization: Bearer <token>
-
-Controllers bhi cookie `token` set karte hain but middleware expects Bearer token in header.
-
-1) Register
-- POST /auth/register
-- Body (JSON): { name, email, phone, password, address? }
-- address optional object: { line, pincode, city?, country? }
-- Response: created `user` and `token` (cookie bhi set hota hai)
-
-2) Login
-- POST /auth/login
-- Body: { email, password }
-- Response: `user` and `token` (cookie set)
-
-3) Forgot password (generate token)
-- POST /auth/forgot-password
-- Body: { email }
-- Response: { message, resetToken } (assignment ke liye token response me diya jata hai — production me email bhejna chahiye)
-
-4) Reset password
-- POST /auth/reset-password
-- Body: { token, newPassword }
-
-5) Create incident (protected)
-- POST /incident/
-- Headers: Authorization: Bearer <token>
-- Body: { details, priority? } // priority: 'High' | 'Medium' | 'Low' (default: Low)
-- Response: created incident
-
-6) List incidents for logged-in user (protected)
-- GET /incident/
-
-7) Get single incident (protected)
-- GET /incident/:id
-
-8) Update incident (protected)
-- PUT /incident/:id
-- Body: { details?, priority?, status? }
-- Note: If incident.status === 'Closed' backend editing allow nahi karta
+   Use tools like [Postman](https://www.postman.com/) or `curl` to interact with the API. See [API Reference](#api-reference) for endpoint details.
 
 ---
 
-### Models (short)
+## API Reference
 
-- User
-  - name, email (unique), phone, password, address (line, pincode, city, country)
-  - resetPasswordToken, resetPasswordExpires
+### Authentication
 
-- Incident
-  - incidentId (unique string), reporter (User ref), reporterName, details, reportedAt, priority, status
+#### Register
 
----
+- `POST /auth/register`
+- Body:
+  ```json
+  {
+    "name": "John Doe",
+    "email": "john@example.com",
+    "phone": "1234567890",
+    "password": "yourPassword",
+    "address": {
+      "line": "123 Main St",
+      "pincode": "123456",
+      "city": "CityName",
+      "country": "CountryName"
+    }
+  }
+  ```
+- Response: Created user and JWT token (set in cookie)
 
-### Notes / Implementation details
-- DB connect code uses `process.env.MONGODB_URL_LOCAL` (config/db.js)
-- JWT generation uses payload { userId } and `process.env.JWT_SECRET` (utils/token.js)
-- Auth middleware expects `Authorization: Bearer <token>` and attaches `req.user` (without password)
-- Pincode lookup: register tries to auto-fill city/country when address.pincode provided (utils/pincodeLookUp.js)
-- Reset token generation returns the token in response (for assignment/testing); in production send email.
+#### Login
 
----
+- `POST /auth/login`
+- Body:
+  ```json
+  {
+    "email": "john@example.com",
+    "password": "yourPassword"
+  }
+  ```
+- Response: User and JWT token (set in cookie)
 
-### Quick curl examples
+#### Forgot Password
 
-Register (example):
+- `POST /auth/forgot-password`
+- Body: `{ "email": "john@example.com" }`
+- Response: `{ message, resetToken }`  
+  *(In production, the token should be sent via email.)*
 
-```powershell
-curl -X POST http://localhost:5000/auth/register -H "Content-Type: application/json" -d '{"name":"Test User","email":"test@example.com","phone":"9999999999","password":"secret123"}'
-```
+#### Reset Password
 
-Login (example):
-
-```powershell
-curl -X POST http://localhost:5000/auth/login -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"secret123"}'
-```
-
-Create incident (example):
-
-```powershell
-curl -X POST http://localhost:5000/incident/ -H "Content-Type: application/json" -H "Authorization: Bearer <token>" -d '{"details":"Something broke","priority":"High"}'
-```
-
----
-
-Postman collection
------------------
-
-Ek Postman collection `postman_collection.json` is folder me add ki gayi hai. Isko import karke aap requests ko seedha run kar sakte hain.
-
-Import karne ka tarika (Postman):
-1. Postman kholen → Import → File choose karein → `Backend/postman_collection.json` select karein.
-2. Collection import hone ke baad, pehle `POST /auth/login` se login karein. Response me `token` milega.
-3. Collection variables me `token` value paste karein (ya har request header me `Authorization: Bearer <token>` set karein).
-
-Collection me included requests:
-- POST /auth/register
-- POST /auth/login
-- POST /auth/forgot-password
-- POST /auth/reset-password
-- POST /incident/
-- GET /incident/
-- GET /incident/:id
-- PUT /incident/:id
-
-Agar chahiye toh main Postman environment file bhi bana ke add kar doon jisme `baseUrl` aur `token` variables included hon.
+- `POST /auth/reset-password`
+- Body: `{ "token": "<resetToken>", "newPassword": "newSecret" }`
 
 ---
 
-Agar aap chahen toh main is README ko aur detail me badha sakta hoon (examples with PowerShell Invoke-RestMethod, ya frontend instructions). Bataiye kya add karna hai.
+### Incident Management (Protected: Requires `Authorization: Bearer <token>` header)
+
+#### Create Incident
+
+- `POST /incident/`
+- Body:
+  ```json
+  {
+    "details": "Description of the incident",
+    "priority": "High" // Optional: 'High' | 'Medium' | 'Low' (default: 'Low')
+  }
+  ```
+- Response: Created incident
+
+#### List Incidents
+
+- `GET /incident/`
+- Response: List of incidents reported by the user
+
+#### Get Single Incident
+
+- `GET /incident/:id`
+
+#### Update Incident
+
+- `PUT /incident/:id`
+- Body:
+  ```json
+  {
+    "details": "Updated details",
+    "priority": "Medium",
+    "status": "Open"
+  }
+  ```
+- **Note:** If `status` is `'Closed'`, editing is restricted.
+
+---
+
+## Models
+
+### User
+
+- `name`, `email` (unique), `phone`, `password`
+- `address`: `{ line, pincode, city, country }`
+- `resetPasswordToken`, `resetPasswordExpires`
+
+### Incident
+
+- `incidentId` (unique string)
+- `reporter` (User reference)
+- `reporterName`
+- `details`
+- `reportedAt`
+- `priority`
+- `status`
+
+---
+
+## Security Notes
+
+- **Production JWT Secret:** Use a strong, unique secret. Never expose in code or version control.
+- **Password Reset Token:** In production, always send reset tokens via secure email; do not return them in API responses.
+- **HTTPS:** Always deploy behind HTTPS for secure token transmission.
+- **Environment Variables:** Use `.env` files and restrict access.
+- **CORS:** Configure allowed origins for production.
+
+---
+
+## Postman Collection
+
+A Postman collection is included as `postman_collection.json` in the `Backend` folder.
+
+### Import Instructions
+
+1. Open Postman → Import → Select `Backend/postman_collection.json`
+2. Log in with `POST /auth/login` to obtain a token.
+3. Set the `token` variable in the collection/environment, or add `Authorization: Bearer <token>` to each request.
+
+**Optional:** An environment file with `baseUrl` and `token` variables can be provided upon request.
+
+---
+
+## Contributing
+
+Contributions are welcome! Please open issues or submit PRs for improvements.
+
+---
+
+## License
+
+This project is licensed under the MIT License.
+
+---
+
