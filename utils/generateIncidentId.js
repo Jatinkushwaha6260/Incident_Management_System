@@ -1,4 +1,4 @@
-//--- FILE: utils/generateIncidentId.js ---
+
 import Incident from '../models/incidentModel.js';
 
 export async function generateUniqueIncidentId() {

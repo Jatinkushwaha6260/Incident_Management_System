@@ -1,6 +1,4 @@
 
-
-//--- FILE: routes/incidents.js ---
 import express from 'express';
 import { body } from 'express-validator';
 import { protect } from '../middlewares/authMiddleware.js';

@@ -1,23 +1,42 @@
 
-//--- FILE: controllers/incidentController.js ---
 import { validationResult } from 'express-validator';
 import Incident from '../models/incidentModel.js';
+import User from "../models/userModel.js";
 import { generateUniqueIncidentId } from '../utils/generateIncidentId.js';
 
 export const createIncident = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
 
-  const { details, priority } = req.body;
+  // reporter id jo token se aa rahi hai
+
+  // check user already exist in DB
+  const existingUser = await User.findById(req.user._id);
+ 
+  if(!existingUser){
+    return res.status(404).json({ error: "Reporter not found" });
+
+  }
+
+  const {details, priority,status} = req.body;
   try {
     const incidentId = await generateUniqueIncidentId();
     const incident = new Incident({
       incidentId,
-      reporter: req.user._id,
-      reporterName: req.user.name,
       details,
-      priority
+      priority,
+      status,
+      
+
+      // auto fill reporter details
+      
+       reporter: existingUser._id,
+       reporterName: existingUser.name,
+       email: existingUser.email,
+       phone: existingUser.phone,
+       password: existingUser.password
     });
+
     await incident.save();
     res.status(201).json(incident);
   } catch (err) {
