@@ -1,4 +1,3 @@
-
 import express from 'express';
 import dotenv from 'dotenv';
 dotenv.config();
@@ -7,6 +6,7 @@ import authRouter from './routes/authRoute.js';
 import incidentRouter from './routes/incidentRoute.js';
 import cookieParser from "cookie-parser"
 import cors from "cors"
+
 
 
 const app = express();
@@ -31,9 +31,23 @@ app.use((err, req, res, next) => {
 });
 
 const port = process.env.PORT || 5000;
+
+
+// get route
+app.get('/', function(req, res){
+
+   res.send('welcome to my Incident management system');
+});
+
+
 app.listen(port, () => {
    console.log(`Server running on port ${port}`)
 })
+
+
+
+
+
 
 
 
